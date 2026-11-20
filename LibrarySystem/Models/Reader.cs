@@ -21,11 +21,11 @@ namespace LibrarySystem.Models
         private DateOnly _regDay;
         private DateOnly? _reregDay;
 
-        // Поля для учёта нарушений 
+        // Поля для учёта нарушений (штрафы и блокировки)
         private DateOnly? _banUntil;
         private decimal _fineAmount;
 
-        // Свойство категории читателя
+        // Свойство категории читателя 
         public ReaderCategory Category
         {
             get { return _category; }
@@ -43,8 +43,8 @@ namespace LibrarySystem.Models
             get { return _name; }
             set
             {
+                value = value?.Trim() ?? "";
                 if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Имя является обязательным полем.", nameof(value));
-                value = value.Trim();
                 if (value.Length < 2) throw new ArgumentException("Имя должно быть не короче 2 символов.", nameof(value));
                 if (!IsValidName(value)) throw new ArgumentException("Имя содержит недопустимые символы (разрешены только буквы и дефис).", nameof(value));
                 _name = value;
@@ -57,8 +57,8 @@ namespace LibrarySystem.Models
             get { return _surname; }
             set
             {
+                value = value?.Trim() ?? "";
                 if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Фамилия является обязательным полем.", nameof(value));
-                value = value.Trim();
                 if (value.Length < 2) throw new ArgumentException("Фамилия должна быть не короче 2 символов.", nameof(value));
                 if (!IsValidName(value)) throw new ArgumentException("Фамилия содержит недопустимые символы.", nameof(value));
                 _surname = value;
@@ -71,9 +71,10 @@ namespace LibrarySystem.Models
             get { return _patronymic; }
             set
             {
+                value = value?.Trim() ?? "";
                 if (!string.IsNullOrWhiteSpace(value) && !IsValidName(value))
                     throw new ArgumentException("Отчество содержит недопустимые символы.", nameof(value));
-                _patronymic = value?.Trim() ?? "";
+                _patronymic = value;
             }
         }
 
@@ -118,7 +119,7 @@ namespace LibrarySystem.Models
             }
         }
 
-        // Свойство даты окончания блокировки (если читатель нарушил правила)
+        // Свойство даты окончания блокировки (может быть null — блокировки нет)
         public DateOnly? BanUntil
         {
             get { return _banUntil; }
@@ -136,11 +137,26 @@ namespace LibrarySystem.Models
             }
         }
 
-        // Виртуальное свойство: разрешена ли выдача на дом (переопределяется в наследниках, например, для ПО/ФПК)
-        public virtual bool TakeHomeAllowed { get { return true; } }
+        // Свойство полного ФИО (для отображения в таблицах и списках)
+        public string FullName => $"{_surname} {_name}{(string.IsNullOrEmpty(_patronymic) ? "" : " " + _patronymic)}".Trim();
+
+        // Свойство русского названия категории (для отображения в таблицах)
+        public string CategoryName => Category switch
+        {
+            ReaderCategory.Student => "Студент",
+            ReaderCategory.PreparatoryStudent => "Студент (ПО/ФПК)",
+            ReaderCategory.Postgraduate => "Аспирант",
+            ReaderCategory.AcademicStaff => "ППС",
+            ReaderCategory.Employee => "Сотрудник",
+            _ => "Неизвестная категория"
+        };
+
+        // Виртуальное свойство: разрешена ли выдача на дом (переопределяется в наследниках)
+        public virtual bool TakeHomeAllowed => true;
 
         // Конструктор с параметрами (инициализирует свойства, запуская их валидацию)
-        protected Reader(ReaderCategory category, string name, string surname, string patronymic, string ticketNumber, DateOnly regDay, DateOnly? reregDay = null)
+        protected Reader(ReaderCategory category, string name, string surname, string patronymic,
+                         string ticketNumber, DateOnly regDay, DateOnly? reregDay = null)
         {
             Category = category;
             Name = name;
@@ -149,40 +165,88 @@ namespace LibrarySystem.Models
             TicketNumber = ticketNumber;
             RegDay = regDay;
             ReregDay = reregDay;
-            FineAmount = 0m; // Изначально задолженностей нет
+            FineAmount = 0m;
         }
 
-        // Приватный метод валидации: разрешает только буквы (любого алфавита) и дефис
-        private bool IsValidName(string value)
+        // Статический метод валидации ФИО: разрешает только буквы (любого алфавита) и дефис
+        private static bool IsValidName(string value)
         {
             return value.All(c => char.IsLetter(c) || c == '-');
         }
-        // Защищенный статический метод валидации для факультетов, кафедр и должностей 
-        protected static bool IsValidTextWithSpaces(string value)
+
+        // Статический метод валидации для факультетов, кафедр, должностей и отделов
+        protected static bool IsValidText(string value)
         {
-            return value.All(c => char.IsLetter(c) || c == ' ' || c == '-');
+            return value.All(c => char.IsLetterOrDigit(c) || c == ' ' || c == '-' ||
+                                  c == '.' || c == ',' || c == '(' || c == ')' ||
+                                  c == '"' || c == '№');
         }
 
-        // Переопределение ToString для удобного отображения информации о читателе
+        // Универсальный метод валидации обязательного текстового поля
+        protected static string ValidateRequiredText(string value, string fieldName)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                throw new ArgumentException($"{fieldName} является обязательным полем.", nameof(value));
+            value = value.Trim();
+            if (value.Length < 2)
+                throw new ArgumentException($"{fieldName} слишком короткое (минимум 2 символа).", nameof(value));
+            if (!IsValidText(value))
+                throw new ArgumentException($"{fieldName} содержит недопустимые символы.", nameof(value));
+            return value;
+        }
+        // Валидация необязательного текстового поля
+        protected static string ValidateOptionalText(string? value, string fieldName)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return "";
+            value = value.Trim();
+            if (!IsValidText(value))
+                throw new ArgumentException($"{fieldName} содержит недопустимые символы.", nameof(value));
+            return value;
+        }
+
+        // Метод проверки, заблокирован ли читатель на текущую дату
+        public bool IsBlocked()
+        {
+            return _banUntil.HasValue && _banUntil.Value >= DateOnly.FromDateTime(DateTime.Today);
+        }
+
+        // Метод наложения блокировки на указанное количество месяцев (от 1 до 6 по заданию)
+        public void ApplyBan(int months)
+        {
+            if (months < 1 || months > 6)
+                throw new ArgumentOutOfRangeException(nameof(months), "Срок блокировки должен быть от 1 до 6 месяцев.");
+            BanUntil = DateOnly.FromDateTime(DateTime.Today).AddMonths(months);
+        }
+
+        // Метод начисления штрафа
+        public void ApplyFine(decimal amount)
+        {
+            if (amount <= 0)
+                throw new ArgumentOutOfRangeException(nameof(amount), "Сумма штрафа должна быть положительной.");
+            FineAmount += amount;
+        }
+
+        // Метод погашения штрафа (полностью или частично)
+        public void PayFine(decimal amount)
+        {
+            if (amount <= 0)
+                throw new ArgumentOutOfRangeException(nameof(amount), "Сумма оплаты должна быть положительной.");
+            if (amount > FineAmount)
+                throw new ArgumentException("Сумма оплаты не может превышать задолженность.", nameof(amount));
+            FineAmount -= amount;
+        }
+
+        // Переопределение ToString для подробного отображения информации о читателе
         public override string ToString()
         {
-            string categoryRu = Category switch
-            {
-                ReaderCategory.Student => "Студент",
-                ReaderCategory.PreparatoryStudent => "Студент (ПО/ФПК)",
-                ReaderCategory.Postgraduate => "Аспирант",
-                ReaderCategory.AcademicStaff => "ППС",
-                ReaderCategory.Employee => "Сотрудник",
-                _ => "Неизвестная категория"
-            };
-
             string status = "";
-            if (BanUntil.HasValue && BanUntil.Value >= DateOnly.FromDateTime(DateTime.Today))
-                status += $"\n⚠️ ЗАБЛОКИРОВАН до: {BanUntil.Value:dd.MM.yyyy}";
+            if (IsBlocked())
+                status += $"\n[ЗАБЛОКИРОВАН до: {BanUntil.Value:dd.MM.yyyy}]";
             if (FineAmount > 0)
-                status += $"\n💰 Задолженность: {FineAmount} руб.";
+                status += $"\n[Задолженность: {FineAmount} руб.]";
 
-            return $"[{categoryRu}]\nФИО: {Surname} {Name}{(string.IsNullOrEmpty(Patronymic) ? "" : " " + Patronymic)}\nБилет: {TicketNumber}\nРегистрация: {RegDay:dd.MM.yyyy}{(ReregDay is null ? "" : $"\nПеререгистрация: {ReregDay:dd.MM.yyyy}")}{status}";
+            return $"[{CategoryName}]\nФИО: {FullName}\nБилет: {TicketNumber}\nРегистрация: {RegDay:dd.MM.yyyy}" +
+                   (ReregDay is null ? "" : $"\nПеререгистрация: {ReregDay:dd.MM.yyyy}") + status;
         }
     }
 }
