@@ -21,11 +21,11 @@ namespace LibrarySystem.Models
         private DateOnly _regDay;
         private DateOnly? _reregDay;
 
-        // Поля для учёта нарушений (согласно заданию о штрафах и блокировках)
+        // Поля для учёта нарушений 
         private DateOnly? _banUntil;
         private decimal _fineAmount;
 
-        // Свойство категории читателя (защищённый сеттер позволяет инициализировать его в конструкторе)
+        // Свойство категории читателя
         public ReaderCategory Category 
         { 
             get { return _category; } 
