@@ -8,15 +8,15 @@ namespace LibrarySystem.Models
     {
         // Поле для хранения категории читателя
         private ReaderCategory _category;
-        
+
         // Поля для хранения ФИО
         private string _name = "";
         private string _surname = "";
         private string _patronymic = "";
-        
+
         // Поле для хранения уникального номера читательского билета
         private string _ticketNumber = "";
-        
+
         // Поля для хранения дат регистрации и перерегистрации
         private DateOnly _regDay;
         private DateOnly? _reregDay;
@@ -26,23 +26,23 @@ namespace LibrarySystem.Models
         private decimal _fineAmount;
 
         // Свойство категории читателя
-        public ReaderCategory Category 
-        { 
-            get { return _category; } 
+        public ReaderCategory Category
+        {
+            get { return _category; }
             protected set
             {
-                if (!Enum.IsDefined(typeof(ReaderCategory), value)) 
+                if (!Enum.IsDefined(typeof(ReaderCategory), value))
                     throw new ArgumentException("Недопустимое значение для категории читателя.", nameof(value));
                 _category = value;
-            } 
+            }
         }
 
         // Свойство имени с валидацией (только буквы и дефис, минимум 2 символа)
-        public string Name 
-        { 
-            get { return _name; } 
-            set 
-            { 
+        public string Name
+        {
+            get { return _name; }
+            set
+            {
                 if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Имя является обязательным полем.", nameof(value));
                 value = value.Trim();
                 if (value.Length < 2) throw new ArgumentException("Имя должно быть не короче 2 символов.", nameof(value));
@@ -69,10 +69,10 @@ namespace LibrarySystem.Models
         public string Patronymic
         {
             get { return _patronymic; }
-            set 
-            { 
-                if (!string.IsNullOrWhiteSpace(value) && !IsValidName(value)) 
-                    throw new ArgumentException("Отчество содержит недопустимые символы.", nameof(value)); 
+            set
+            {
+                if (!string.IsNullOrWhiteSpace(value) && !IsValidName(value))
+                    throw new ArgumentException("Отчество содержит недопустимые символы.", nameof(value));
                 _patronymic = value?.Trim() ?? "";
             }
         }
@@ -107,8 +107,8 @@ namespace LibrarySystem.Models
         {
             get { return _reregDay; }
             set
-            {   
-                if (value is not null) 
+            {
+                if (value is not null)
                 {
                     if (value > DateOnly.FromDateTime(DateTime.Today)) throw new ArgumentOutOfRangeException(nameof(value), "Дата перерегистрации не может быть в будущем.");
                     if (value < new DateOnly(2000, 1, 1)) throw new ArgumentOutOfRangeException(nameof(value), "Дата перерегистрации не может быть раньше 2000 года.");
@@ -129,10 +129,10 @@ namespace LibrarySystem.Models
         public decimal FineAmount
         {
             get { return _fineAmount; }
-            set 
-            { 
+            set
+            {
                 if (value < 0) throw new ArgumentOutOfRangeException(nameof(value), "Сумма штрафа не может быть отрицательной.");
-                _fineAmount = value; 
+                _fineAmount = value;
             }
         }
 
@@ -156,6 +156,11 @@ namespace LibrarySystem.Models
         private bool IsValidName(string value)
         {
             return value.All(c => char.IsLetter(c) || c == '-');
+        }
+        // Защищенный статический метод валидации для факультетов, кафедр и должностей 
+        protected static bool IsValidTextWithSpaces(string value)
+        {
+            return value.All(c => char.IsLetter(c) || c == ' ' || c == '-');
         }
 
         // Переопределение ToString для удобного отображения информации о читателе

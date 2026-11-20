@@ -21,7 +21,7 @@ namespace LibrarySystem.Models
                 if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Название факультета обязательно.", nameof(value));
                 value = value.Trim();
                 if (value.Length < 2) throw new ArgumentException("Название факультета слишком короткое.", nameof(value));
-                if (!IsAlphaWithSpaces(value)) throw new ArgumentException("Факультет содержит недопустимые символы.", nameof(value));
+                if (!IsValidTextWithSpaces(value)) throw new ArgumentException("Факультет содержит недопустимые символы.", nameof(value));
                 _faculty = value;
             }
         }
@@ -57,12 +57,6 @@ namespace LibrarySystem.Models
                 throw new ArgumentException("Для класса Student допустимы только категории Student или PreparatoryStudent.", nameof(category));
             Faculty = faculty;
             GroupId = groupId;
-        }
-
-        // Приватный метод валидации строки: буквы любого алфавита, пробелы и дефис
-        private static bool IsAlphaWithSpaces(string value)
-        {
-            return value.All(c => char.IsLetter(c) || c == ' ' || c == '-');
         }
 
         // Переопределение описания: добавляем факультет и группу к базовому выводу читателя
