@@ -4,6 +4,7 @@ using System.Linq;
 namespace LibrarySystem.Models
 {
     // Класс студента — наследник базового читателя
+    // Покрывает и обычных студентов, и слушателей ПО/ФПК (различаются только категорией в enum)
     public class Student : Reader
     {
         // Поле для хранения названия факультета
@@ -12,18 +13,11 @@ namespace LibrarySystem.Models
         // Поле для хранения номера учебной группы
         private string _groupId = "";
 
-        // Свойство факультета с проверкой (не пустое, только буквы/пробелы/дефис)
+        // Свойство факультета с проверкой (обязательное поле, буквы, цифры и допустимые знаки)
         public string Faculty
         {
             get { return _faculty; }
-            set
-            {
-                if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Название факультета обязательно.", nameof(value));
-                value = value.Trim();
-                if (value.Length < 2) throw new ArgumentException("Название факультета слишком короткое.", nameof(value));
-                if (!IsValidTextWithSpaces(value)) throw new ArgumentException("Факультет содержит недопустимые символы.", nameof(value));
-                _faculty = value;
-            }
+            set { _faculty = ValidateRequiredText(value, "Факультет"); }
         }
 
         // Свойство номера группы с проверкой (допустимы буквы, цифры, дефис, пробел)
@@ -32,10 +26,10 @@ namespace LibrarySystem.Models
             get { return _groupId; }
             set
             {
-                if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Номер группы обязателен.", nameof(value));
+                if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Номер группы обязателен.");
                 value = value.Trim();
                 if (!value.All(c => char.IsLetterOrDigit(c) || c == '-' || c == ' '))
-                    throw new ArgumentException("Номер группы содержит недопустимые символы.", nameof(value));
+                    throw new ArgumentException("Номер группы содержит недопустимые символы.");
                 _groupId = value;
             }
         }
@@ -54,9 +48,17 @@ namespace LibrarySystem.Models
         {
             // Защита от подмены категории: через Student можно создать только студента или слушателя ПО/ФПК
             if (category != ReaderCategory.Student && category != ReaderCategory.PreparatoryStudent)
-                throw new ArgumentException("Для класса Student допустимы только категории Student или PreparatoryStudent.", nameof(category));
+                throw new ArgumentException("Для класса Student допустимы только категории Student или PreparatoryStudent.");
             Faculty = faculty;
             GroupId = groupId;
+        }
+
+        // Метод смены категории при редактировании (студент <-> слушатель ПО/ФПК)
+        public void ChangeCategory(ReaderCategory newCategory)
+        {
+            if (newCategory != ReaderCategory.Student && newCategory != ReaderCategory.PreparatoryStudent)
+                throw new ArgumentException("Допустимы только категории Student или PreparatoryStudent.");
+            Category = newCategory;
         }
 
         // Переопределение описания: добавляем факультет и группу к базовому выводу читателя

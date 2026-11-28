@@ -72,7 +72,7 @@ namespace LibrarySystem.Models
             return Equals(obj as StorageLocation);
         }
 
-        // Перегрузка оператора == для удобства сравнения (требование для получения дополнительных баллов)
+        // Перегрузка оператора == для удобства сравнения
         public static bool operator ==(StorageLocation? sl1, StorageLocation? sl2)
         {
             if (ReferenceEquals(sl1, sl2)) return true;

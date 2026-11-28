@@ -25,14 +25,14 @@ namespace LibrarySystem.Models
         private DateOnly? _banUntil;
         private decimal _fineAmount;
 
-        // Свойство категории читателя 
+        // Свойство категории читателя
         public ReaderCategory Category
         {
             get { return _category; }
             protected set
             {
                 if (!Enum.IsDefined(typeof(ReaderCategory), value))
-                    throw new ArgumentException("Недопустимое значение для категории читателя.", nameof(value));
+                    throw new ArgumentException("Недопустимое значение для категории читателя.");
                 _category = value;
             }
         }
@@ -44,9 +44,9 @@ namespace LibrarySystem.Models
             set
             {
                 value = value?.Trim() ?? "";
-                if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Имя является обязательным полем.", nameof(value));
-                if (value.Length < 2) throw new ArgumentException("Имя должно быть не короче 2 символов.", nameof(value));
-                if (!IsValidName(value)) throw new ArgumentException("Имя содержит недопустимые символы (разрешены только буквы и дефис).", nameof(value));
+                if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Имя является обязательным полем.");
+                if (value.Length < 2) throw new ArgumentException("Имя должно быть не короче 2 символов.");
+                if (!IsValidName(value)) throw new ArgumentException("Имя содержит недопустимые символы (разрешены только буквы и дефис).");
                 _name = value;
             }
         }
@@ -58,9 +58,9 @@ namespace LibrarySystem.Models
             set
             {
                 value = value?.Trim() ?? "";
-                if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Фамилия является обязательным полем.", nameof(value));
-                if (value.Length < 2) throw new ArgumentException("Фамилия должна быть не короче 2 символов.", nameof(value));
-                if (!IsValidName(value)) throw new ArgumentException("Фамилия содержит недопустимые символы.", nameof(value));
+                if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Фамилия является обязательным полем.");
+                if (value.Length < 2) throw new ArgumentException("Фамилия должна быть не короче 2 символов.");
+                if (!IsValidName(value)) throw new ArgumentException("Фамилия содержит недопустимые символы.");
                 _surname = value;
             }
         }
@@ -73,7 +73,7 @@ namespace LibrarySystem.Models
             {
                 value = value?.Trim() ?? "";
                 if (!string.IsNullOrWhiteSpace(value) && !IsValidName(value))
-                    throw new ArgumentException("Отчество содержит недопустимые символы.", nameof(value));
+                    throw new ArgumentException("Отчество содержит недопустимые символы.");
                 _patronymic = value;
             }
         }
@@ -84,9 +84,9 @@ namespace LibrarySystem.Models
             get { return _ticketNumber; }
             set
             {
-                if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Номер билета не может быть пустым.", nameof(value));
+                if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Номер билета не может быть пустым.");
                 value = value.Trim();
-                if (!value.All(char.IsDigit)) throw new ArgumentException("Номер билета должен содержать только цифры.", nameof(value));
+                if (!value.All(char.IsDigit)) throw new ArgumentException("Номер билета должен содержать только цифры.");
                 _ticketNumber = value;
             }
         }
@@ -97,8 +97,8 @@ namespace LibrarySystem.Models
             get { return _regDay; }
             set
             {
-                if (value > DateOnly.FromDateTime(DateTime.Today)) throw new ArgumentOutOfRangeException(nameof(value), "Дата регистрации не может быть в будущем.");
-                if (value < new DateOnly(2000, 1, 1)) throw new ArgumentOutOfRangeException(nameof(value), "Дата регистрации не может быть раньше 2000 года.");
+                if (value > DateOnly.FromDateTime(DateTime.Today)) throw new ArgumentException("Дата регистрации не может быть в будущем.");
+                if (value < new DateOnly(2000, 1, 1)) throw new ArgumentException("Дата регистрации не может быть раньше 2000 года.");
                 _regDay = value;
             }
         }
@@ -111,9 +111,9 @@ namespace LibrarySystem.Models
             {
                 if (value is not null)
                 {
-                    if (value > DateOnly.FromDateTime(DateTime.Today)) throw new ArgumentOutOfRangeException(nameof(value), "Дата перерегистрации не может быть в будущем.");
-                    if (value < new DateOnly(2000, 1, 1)) throw new ArgumentOutOfRangeException(nameof(value), "Дата перерегистрации не может быть раньше 2000 года.");
-                    if (value < RegDay) throw new ArgumentOutOfRangeException(nameof(value), "Дата перерегистрации не может быть раньше даты регистрации.");
+                    if (value > DateOnly.FromDateTime(DateTime.Today)) throw new ArgumentException("Дата перерегистрации не может быть в будущем.");
+                    if (value < new DateOnly(2000, 1, 1)) throw new ArgumentException("Дата перерегистрации не может быть раньше 2000 года.");
+                    if (value < RegDay) throw new ArgumentException("Дата перерегистрации не может быть раньше даты регистрации.");
                 }
                 _reregDay = value;
             }
@@ -132,7 +132,7 @@ namespace LibrarySystem.Models
             get { return _fineAmount; }
             set
             {
-                if (value < 0) throw new ArgumentOutOfRangeException(nameof(value), "Сумма штрафа не может быть отрицательной.");
+                if (value < 0) throw new ArgumentException("Сумма штрафа не может быть отрицательной.");
                 _fineAmount = value;
             }
         }
@@ -174,33 +174,39 @@ namespace LibrarySystem.Models
             return value.All(c => char.IsLetter(c) || c == '-');
         }
 
-        // Статический метод валидации для факультетов, кафедр, должностей и отделов
+        // Статический метод валидации для факультетов, кафедр, должностей, отделов и специальностей
+        // Разрешает буквы, цифры, пробел, дефис, точки, запятые, скобки, кавычки (обычные и ёлочки),
+        // апостроф, слэш и символ № — для поддержки реальных названий в ВУЗе
         protected static bool IsValidText(string value)
         {
             return value.All(c => char.IsLetterOrDigit(c) || c == ' ' || c == '-' ||
                                   c == '.' || c == ',' || c == '(' || c == ')' ||
-                                  c == '"' || c == '№');
+                                  c == '"' || c == '«' || c == '»' || c == '\'' ||
+                                  c == '/' || c == '№');
         }
 
         // Универсальный метод валидации обязательного текстового поля
+        // Проверяет непустоту, минимальную длину и допустимые символы
+        // Возвращает обрезанную строку или бросает исключение
         protected static string ValidateRequiredText(string value, string fieldName)
         {
             if (string.IsNullOrWhiteSpace(value))
-                throw new ArgumentException($"{fieldName} является обязательным полем.", nameof(value));
+                throw new ArgumentException($"{fieldName} является обязательным полем.");
             value = value.Trim();
             if (value.Length < 2)
-                throw new ArgumentException($"{fieldName} слишком короткое (минимум 2 символа).", nameof(value));
+                throw new ArgumentException($"{fieldName} слишком короткое (минимум 2 символа).");
             if (!IsValidText(value))
-                throw new ArgumentException($"{fieldName} содержит недопустимые символы.", nameof(value));
+                throw new ArgumentException($"{fieldName} содержит недопустимые символы.");
             return value;
         }
+
         // Валидация необязательного текстового поля
         protected static string ValidateOptionalText(string? value, string fieldName)
         {
             if (string.IsNullOrWhiteSpace(value)) return "";
             value = value.Trim();
             if (!IsValidText(value))
-                throw new ArgumentException($"{fieldName} содержит недопустимые символы.", nameof(value));
+                throw new ArgumentException($"{fieldName} содержит недопустимые символы.");
             return value;
         }
 
@@ -214,7 +220,7 @@ namespace LibrarySystem.Models
         public void ApplyBan(int months)
         {
             if (months < 1 || months > 6)
-                throw new ArgumentOutOfRangeException(nameof(months), "Срок блокировки должен быть от 1 до 6 месяцев.");
+                throw new ArgumentException("Срок блокировки должен быть от 1 до 6 месяцев.");
             BanUntil = DateOnly.FromDateTime(DateTime.Today).AddMonths(months);
         }
 
@@ -222,7 +228,7 @@ namespace LibrarySystem.Models
         public void ApplyFine(decimal amount)
         {
             if (amount <= 0)
-                throw new ArgumentOutOfRangeException(nameof(amount), "Сумма штрафа должна быть положительной.");
+                throw new ArgumentException("Сумма штрафа должна быть положительной.");
             FineAmount += amount;
         }
 
@@ -230,9 +236,9 @@ namespace LibrarySystem.Models
         public void PayFine(decimal amount)
         {
             if (amount <= 0)
-                throw new ArgumentOutOfRangeException(nameof(amount), "Сумма оплаты должна быть положительной.");
+                throw new ArgumentException("Сумма оплаты должна быть положительной.");
             if (amount > FineAmount)
-                throw new ArgumentException("Сумма оплаты не может превышать задолженность.", nameof(amount));
+                throw new ArgumentException("Сумма оплаты не может превышать задолженность.");
             FineAmount -= amount;
         }
 
@@ -241,7 +247,7 @@ namespace LibrarySystem.Models
         {
             string status = "";
             if (IsBlocked())
-                status += $"\n[ЗАБЛОКИРОВАН до: {BanUntil.Value:dd.MM.yyyy}]";
+                status += $"\n[ЗАБЛОКИРОВАН до: {BanUntil!.Value:dd.MM.yyyy}]";
             if (FineAmount > 0)
                 status += $"\n[Задолженность: {FineAmount} руб.]";
 

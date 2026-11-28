@@ -22,52 +22,28 @@ namespace LibrarySystem.Models
         public string Department
         {
             get { return _department; }
-            set
-            {
-                if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Название кафедры обязательно.", nameof(value));
-                value = value.Trim();
-                if (value.Length < 2) throw new ArgumentException("Название кафедры слишком короткое.", nameof(value));
-                if (!IsValidTextWithSpaces(value)) throw new ArgumentException("Название кафедры содержит недопустимые символы.", nameof(value));
-                _department = value;
-            }
+            set { _department = ValidateRequiredText(value, "Кафедра"); }
         }
 
         // Свойство должности с проверкой (обязательное поле)
         public string Position
         {
             get { return _position; }
-            set
-            {
-                if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Должность обязательна.", nameof(value));
-                value = value.Trim();
-                if (value.Length < 2) throw new ArgumentException("Должность слишком короткая.", nameof(value));
-                if (!IsValidTextWithSpaces(value)) throw new ArgumentException("Должность содержит недопустимые символы.", nameof(value));
-                _position = value;
-            }
+            set { _position = ValidateRequiredText(value, "Должность"); }
         }
 
         // Свойство учёной степени (необязательное поле, но с валидацией, если указано)
         public string Degree
         {
             get { return _degree; }
-            set
-            {
-                if (!string.IsNullOrWhiteSpace(value) && !IsAlphaWithDots(value))
-                    throw new ArgumentException("Степень содержит недопустимые символы.", nameof(value));
-                _degree = value?.Trim() ?? "";
-            }
+            set { _degree = ValidateOptionalText(value, "Степень"); }
         }
 
         // Свойство учёного звания (необязательное поле, но с валидацией, если указано)
         public string Title
         {
             get { return _title; }
-            set
-            {
-                if (!string.IsNullOrWhiteSpace(value) && !IsValidTextWithSpaces(value))
-                    throw new ArgumentException("Звание содержит недопустимые символы.", nameof(value));
-                _title = value?.Trim() ?? "";
-            }
+            set { _title = ValidateOptionalText(value, "Звание"); }
         }
 
         // Конструктор: принимает категорию AcademicStaff и специфичные для ППС атрибуты
@@ -82,11 +58,6 @@ namespace LibrarySystem.Models
             Title = title;
         }
 
-        // Приватный метод валидации для степени: буквы, пробелы и точки (например, "к.т.н.")
-        private static bool IsAlphaWithDots(string value)
-        {
-            return value.All(c => char.IsLetter(c) || c == ' ' || c == '.');
-        }
 
         // Переопределение описания: добавляем кафедру, должность, степень и звание
         public override string ToString()
