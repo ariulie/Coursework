@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 
 namespace LibrarySystem.Models
 {
@@ -12,18 +11,18 @@ namespace LibrarySystem.Models
         // Поле для хранения должности
         private string _position = "";
 
-        // Свойство названия отдела с проверкой (обязательное поле, используем валидацию из базового класса)
+        // Свойство названия отдела с проверкой (обязательное поле, буквы, цифры и допустимые знаки)
         public string Department
         {
             get { return _department; }
-            set { _department = ValidateRequiredText(value, "Отдел"); }
+            set { _department = Validator.ValidateRequiredText(value, "Отдел"); }
         }
 
-        // Свойство должности с проверкой (обязательное поле, используем валидацию из базового класса)
+        // Свойство должности с проверкой (обязательное поле, буквы, цифры и допустимые знаки)
         public string Position
         {
             get { return _position; }
-            set { _position = ValidateRequiredText(value, "Должность"); }
+            set { _position = Validator.ValidateRequiredText(value, "Должность"); }
         }
 
         // Конструктор: принимает категорию Employee и специфичные для сотрудника атрибуты

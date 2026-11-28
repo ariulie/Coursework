@@ -22,14 +22,14 @@ namespace LibrarySystem.Models
         public string Department
         {
             get { return _department; }
-            set { _department = ValidateRequiredText(value, "Кафедра"); }
+            set { _department = Validator.ValidateRequiredText(value, "Кафедра"); }
         }
 
         // Свойство специальности с проверкой (обязательное поле)
         public string Specialty
         {
             get { return _specialty; }
-            set { _specialty = ValidateRequiredText(value, "Специальность"); }
+            set { _specialty = Validator.ValidateRequiredText(value, "Специальность"); }
         }
 
         // Свойство года обучения с проверкой (от 1 до 4 — стандартный срок аспирантуры в РФ)
@@ -39,7 +39,7 @@ namespace LibrarySystem.Models
             set
             {
                 if (value < 1 || value > 4)
-                    throw new ArgumentOutOfRangeException(nameof(value), "Год обучения должен быть от 1 до 4.");
+                    throw new ArgumentException("Год обучения должен быть от 1 до 4.");
                 _yearOfStudy = value;
             }
         }
@@ -48,7 +48,7 @@ namespace LibrarySystem.Models
         public string Supervisor
         {
             get { return _supervisor; }
-            set { _supervisor = ValidateOptionalText(value, "Научный руководитель"); }
+            set { _supervisor = Validator.ValidateOptionalText(value, "Научный руководитель"); }
         }
 
         // Конструктор: принимает категорию Postgraduate и специфичные для аспиранта атрибуты

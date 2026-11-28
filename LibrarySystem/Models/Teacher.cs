@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 
 namespace LibrarySystem.Models
 {
@@ -18,32 +17,32 @@ namespace LibrarySystem.Models
         // Поле для хранения учёного звания (может быть пустым, если нет звания)
         private string _title = "";
 
-        // Свойство названия кафедры с проверкой (обязательное поле, только буквы/пробелы)
+        // Свойство названия кафедры с проверкой (обязательное поле, буквы, цифры и допустимые знаки)
         public string Department
         {
             get { return _department; }
-            set { _department = ValidateRequiredText(value, "Кафедра"); }
+            set { _department = Validator.ValidateRequiredText(value, "Кафедра"); }
         }
 
-        // Свойство должности с проверкой (обязательное поле)
+        // Свойство должности с проверкой (обязательное поле, буквы, цифры и допустимые знаки)
         public string Position
         {
             get { return _position; }
-            set { _position = ValidateRequiredText(value, "Должность"); }
+            set { _position = Validator.ValidateRequiredText(value, "Должность"); }
         }
 
         // Свойство учёной степени (необязательное поле, но с валидацией, если указано)
         public string Degree
         {
             get { return _degree; }
-            set { _degree = ValidateOptionalText(value, "Степень"); }
+            set { _degree = Validator.ValidateOptionalText(value, "Степень"); }
         }
 
         // Свойство учёного звания (необязательное поле, но с валидацией, если указано)
         public string Title
         {
             get { return _title; }
-            set { _title = ValidateOptionalText(value, "Звание"); }
+            set { _title = Validator.ValidateOptionalText(value, "Звание"); }
         }
 
         // Конструктор: принимает категорию AcademicStaff и специфичные для ППС атрибуты
@@ -57,7 +56,6 @@ namespace LibrarySystem.Models
             Degree = degree;
             Title = title;
         }
-
 
         // Переопределение описания: добавляем кафедру, должность, степень и звание
         public override string ToString()

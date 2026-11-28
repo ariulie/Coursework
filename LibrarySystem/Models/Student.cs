@@ -17,7 +17,7 @@ namespace LibrarySystem.Models
         public string Faculty
         {
             get { return _faculty; }
-            set { _faculty = ValidateRequiredText(value, "Факультет"); }
+            set { _faculty = Validator.ValidateRequiredText(value, "Факультет"); }
         }
 
         // Свойство номера группы с проверкой (допустимы буквы, цифры, дефис, пробел)

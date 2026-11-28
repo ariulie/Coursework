@@ -46,7 +46,7 @@ namespace LibrarySystem.Models
                 value = value?.Trim() ?? "";
                 if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Имя является обязательным полем.");
                 if (value.Length < 2) throw new ArgumentException("Имя должно быть не короче 2 символов.");
-                if (!IsValidName(value)) throw new ArgumentException("Имя содержит недопустимые символы (разрешены только буквы и дефис).");
+                if (!Validator.IsValidName(value)) throw new ArgumentException("Имя содержит недопустимые символы (разрешены только буквы и дефис).");
                 _name = value;
             }
         }
@@ -60,7 +60,7 @@ namespace LibrarySystem.Models
                 value = value?.Trim() ?? "";
                 if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Фамилия является обязательным полем.");
                 if (value.Length < 2) throw new ArgumentException("Фамилия должна быть не короче 2 символов.");
-                if (!IsValidName(value)) throw new ArgumentException("Фамилия содержит недопустимые символы.");
+                if (!Validator.IsValidName(value)) throw new ArgumentException("Фамилия содержит недопустимые символы.");
                 _surname = value;
             }
         }
@@ -72,7 +72,7 @@ namespace LibrarySystem.Models
             set
             {
                 value = value?.Trim() ?? "";
-                if (!string.IsNullOrWhiteSpace(value) && !IsValidName(value))
+                if (!string.IsNullOrWhiteSpace(value) && !Validator.IsValidName(value))
                     throw new ArgumentException("Отчество содержит недопустимые символы.");
                 _patronymic = value;
             }
@@ -166,48 +166,6 @@ namespace LibrarySystem.Models
             RegDay = regDay;
             ReregDay = reregDay;
             FineAmount = 0m;
-        }
-
-        // Статический метод валидации ФИО: разрешает только буквы (любого алфавита) и дефис
-        private static bool IsValidName(string value)
-        {
-            return value.All(c => char.IsLetter(c) || c == '-');
-        }
-
-        // Статический метод валидации для факультетов, кафедр, должностей, отделов и специальностей
-        // Разрешает буквы, цифры, пробел, дефис, точки, запятые, скобки, кавычки (обычные и ёлочки),
-        // апостроф, слэш и символ № — для поддержки реальных названий в ВУЗе
-        protected static bool IsValidText(string value)
-        {
-            return value.All(c => char.IsLetterOrDigit(c) || c == ' ' || c == '-' ||
-                                  c == '.' || c == ',' || c == '(' || c == ')' ||
-                                  c == '"' || c == '«' || c == '»' || c == '\'' ||
-                                  c == '/' || c == '№');
-        }
-
-        // Универсальный метод валидации обязательного текстового поля
-        // Проверяет непустоту, минимальную длину и допустимые символы
-        // Возвращает обрезанную строку или бросает исключение
-        protected static string ValidateRequiredText(string value, string fieldName)
-        {
-            if (string.IsNullOrWhiteSpace(value))
-                throw new ArgumentException($"{fieldName} является обязательным полем.");
-            value = value.Trim();
-            if (value.Length < 2)
-                throw new ArgumentException($"{fieldName} слишком короткое (минимум 2 символа).");
-            if (!IsValidText(value))
-                throw new ArgumentException($"{fieldName} содержит недопустимые символы.");
-            return value;
-        }
-
-        // Валидация необязательного текстового поля
-        protected static string ValidateOptionalText(string? value, string fieldName)
-        {
-            if (string.IsNullOrWhiteSpace(value)) return "";
-            value = value.Trim();
-            if (!IsValidText(value))
-                throw new ArgumentException($"{fieldName} содержит недопустимые символы.");
-            return value;
         }
 
         // Метод проверки, заблокирован ли читатель на текущую дату
