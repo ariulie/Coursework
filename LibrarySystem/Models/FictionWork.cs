@@ -61,7 +61,7 @@ namespace LibrarySystem.Models
         // Переопределение описания
         public override string ToString()
         {
-            return base.ToString() + $"\nЖанр: {Genre}\nВозраст: {AgeRatingText}\nЯзык оригинала: {OriginalLanguage}";
+            return base.ToString() + $"\nЖанр: {Genre}\nВозрастное ограничение: {AgeRatingText}\nЯзык оригинала: {OriginalLanguage}";
         }
     }
 }
