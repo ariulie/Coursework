@@ -81,6 +81,14 @@ namespace LibrarySystem.Models
             Status = OrderStatus.Pending;
         }
 
+        // Статический метод восстановления заказа из файла с сохранённым статусом
+        public static Order Restore(Reader reader, Work work, DateOnly orderDate, OrderStatus status)
+        {
+            Order order = new Order(reader, work, orderDate);
+            order.Status = status; // приватный сеттер проверит допустимость значения enum
+            return order;
+        }
+
         // Метод выполнения заказа (переводит статус в "Выполнен")
         public void Fulfill()
         {

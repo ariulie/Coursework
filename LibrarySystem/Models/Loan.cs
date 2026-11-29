@@ -93,7 +93,26 @@ namespace LibrarySystem.Models
             ReturnDate = null;
         }
 
-        // Метод закрытия выдачи (проставляет фактическую дату возврата)
+        // Статический метод восстановления записи из файла
+        public static Loan Restore(Reader reader, Copy copy, ServicePoint point,
+                                   DateOnly issueDate, DateOnly dueDate, DateOnly? returnDate)
+        {
+            // Конструктор проверяет ссылки на null и создаёт объект в валидном состоянии
+            Loan loan = new Loan(reader, copy, point, issueDate);
+
+            // Проверки согласованности на случай повреждённого файла
+            if (dueDate < issueDate)
+                throw new ArgumentException("Плановая дата возврата в файле раньше даты выдачи.");
+            if (returnDate.HasValue && returnDate.Value < issueDate)
+                throw new ArgumentException("Дата возврата в файле раньше даты выдачи.");
+
+            // Прямая запись в приватные поля: статический метод класса имеет к ним доступ
+            loan._dueDate = dueDate;
+            loan._returnDate = returnDate;
+            return loan;
+        }
+
+        // Метод закрытия выдачи
         public void Close(DateOnly returnDate)
         {
             if (_returnDate.HasValue)
