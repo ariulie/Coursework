@@ -32,7 +32,7 @@ namespace LibrarySystem.Core
         // Справочники значений для форм
         public Dictionaries Dictionaries { get; } = new();
 
-            // Залы-хранилища
+        // Залы-хранилища
 
         // Метод добавления зала с проверкой уникальности номера
         public void AddHall(StorageHall hall)
@@ -66,7 +66,7 @@ namespace LibrarySystem.Core
             return _halls.Find(h => h.Number == number);
         }
 
-         // Пункты выдачи
+        // Пункты выдачи
 
         // Метод добавления пункта выдачи с проверкой уникальности названия (без учёта регистра)
         public void AddServicePoint(ServicePoint point)
@@ -92,6 +92,18 @@ namespace LibrarySystem.Core
         public List<ServicePoint> GetAllServicePoints()
         {
             return _servicePoints.GetAll();
+        }
+
+        // Метод регистрации читателя 
+        public void AddReader(Reader reader)
+        {
+            Readers.Add(reader);
+        }
+
+        // Метод добавления произведения
+        public void AddWork(Work work)
+        {
+            Catalog.AddWork(work);
         }
 
         // Экземпляры и произведения
@@ -127,7 +139,7 @@ namespace LibrarySystem.Core
             Catalog.RemoveWork(work);
         }
 
-         // Читатели
+        // Читатели
 
         // Метод удаления читателя
         public void RemoveReader(Reader reader)
@@ -139,10 +151,10 @@ namespace LibrarySystem.Core
             Readers.Remove(reader);
         }
 
-           // Выдача и возврат
+        // Выдача и возврат
 
         // Метод выдачи экземпляра читателю через пункт выдачи
-    
+
         public Loan IssueBook(Reader reader, Copy copy, ServicePoint point, DateOnly date)
         {
             if (reader is null || copy is null || point is null)
@@ -206,7 +218,7 @@ namespace LibrarySystem.Core
             return fine;
         }
 
-            // Заказы (бронь произведения из собственного каталога)
+        // Заказы (бронь произведения из собственного каталога)
 
         // Метод создания заказа на произведение
         public Order CreateOrder(Reader reader, Work work)
@@ -245,6 +257,13 @@ namespace LibrarySystem.Core
             if (!_orders.GetAll().Contains(order))
                 throw new LibraryException("Заказ не найден.");
             order.Cancel();
+        }
+        // Метод добавления восстановленного из файла заказа
+        internal void AddRestoredOrder(Order order)
+        {
+            if (order is null)
+                throw new ArgumentException("Заказ не может быть пустым.");
+            _orders.Add(order);
         }
 
         // Метод получения всех заказов

@@ -16,8 +16,8 @@ namespace LibrarySystem.Core
         {
             if (string.IsNullOrWhiteSpace(key))
                 throw new ArgumentException("Ключ справочника не может быть пустым.");
-            return _data.TryGetValue(key, out var values) 
-                ? values.OrderBy(v => v).ToList() 
+            return _data.TryGetValue(key, out var values)
+                ? values.OrderBy(v => v).ToList()
                 : new List<string>();
         }
 
@@ -26,17 +26,17 @@ namespace LibrarySystem.Core
         {
             if (string.IsNullOrWhiteSpace(key))
                 throw new ArgumentException("Ключ справочника не может быть пустым.");
-            
+
             // Валидация через Validator
             value = Validator.ValidateRequiredText(value, "Значение справочника");
-            
+
             if (!_data.ContainsKey(key))
                 _data[key] = new List<string>();
-            
+
             // Проверка на дубликат без учёта регистра
             if (_data[key].Any(v => string.Equals(v, value, StringComparison.OrdinalIgnoreCase)))
                 throw new LibraryException($"Значение \"{value}\" уже существует в справочнике.");
-            
+
             _data[key].Add(value);
         }
 
@@ -56,18 +56,18 @@ namespace LibrarySystem.Core
                 throw new ArgumentException("Ключ справочника не может быть пустым.");
             if (!_data.TryGetValue(key, out var list))
                 throw new LibraryException("Справочник не найден.");
-            
+
             int index = list.IndexOf(oldValue);
             if (index < 0)
                 throw new LibraryException("Такого значения нет в справочнике.");
-            
+
             // Валидация нового значения
             newValue = Validator.ValidateRequiredText(newValue, "Значение справочника");
-            
+
             // Проверка на дубликат без учёта регистра
             if (list.Any(v => string.Equals(v, newValue, StringComparison.OrdinalIgnoreCase)))
                 throw new LibraryException($"Значение \"{newValue}\" уже существует.");
-            
+
             list[index] = newValue;
         }
 
@@ -91,6 +91,25 @@ namespace LibrarySystem.Core
             if (string.IsNullOrWhiteSpace(key))
                 throw new ArgumentException("Ключ справочника не может быть пустым.");
             return _data.Remove(key);
+        }
+
+        // Метод получения копии внутреннего словаря для сохранения в файл
+        public Dictionary<string, List<string>> ToData()
+        {
+            var copy = new Dictionary<string, List<string>>();
+            foreach (var pair in _data)
+                copy[pair.Key] = new List<string>(pair.Value);
+            return copy;
+        }
+
+        // Метод загрузки справочников из файла: очищает текущие и заполняет загруженными
+        public void LoadFrom(Dictionary<string, List<string>> data)
+        {
+            if (data is null)
+                throw new ArgumentException("Данные справочников не могут быть пустыми.");
+            _data.Clear();
+            foreach (var pair in data)
+                _data[pair.Key] = new List<string>(pair.Value);
         }
 
         // Метод заполнения справочников стартовыми значениями

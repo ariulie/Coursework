@@ -56,6 +56,15 @@ namespace LibrarySystem.Core
             _copies.Remove(copy);
         }
 
+        // Метод поиска экземпляра по инвентарному номеру (без учёта регистра)
+        public Copy? FindByInventoryNumber(string number)
+        {
+            if (string.IsNullOrWhiteSpace(number))
+                throw new ArgumentException("Инвентарный номер не может быть пустым.");
+            number = number.Trim();
+            return _copies.Find(c => string.Equals(c.InventoryNumber, number, StringComparison.OrdinalIgnoreCase));
+        }
+
         // Метод поиска произведения по шифру
         public Work? FindByCipher(string cipher)
         {
