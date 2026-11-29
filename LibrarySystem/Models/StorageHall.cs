@@ -14,11 +14,11 @@ namespace LibrarySystem.Models
         // Поле для хранения количества полок на стеллаже
         private int _shelvesCount;
 
-        // Свойство номера зала с проверкой 
+        // Свойство номера зала с проверкой неизменяемое
         public int Number
         {
             get { return _number; }
-            set
+            private set
             {
                 if (value <= 0) throw new ArgumentException("Номер зала должен быть больше нуля.");
                 _number = value;
