@@ -52,7 +52,8 @@ namespace LibrarySystem.Models
         }
 
         // Свойство года издания с валидацией (от 1000 до текущего года)
-        public int Year
+        // virtual — наследник Periodical дополняет проверку согласованностью с датой выпуска
+        public virtual int Year
         {
             get { return _year; }
             set

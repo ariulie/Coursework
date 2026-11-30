@@ -47,13 +47,27 @@ namespace LibrarySystem.Models
                 _issueDate = value;
             }
         }
+        // Переопределение года издания: год нельзя изменить так, чтобы он разошёлся с датой выпуска
+        public override int Year
+        {
+            get { return base.Year; }
+            set
+            {
+                if (_issueDate != default && _issueDate.Year != value)
+                    throw new ArgumentException("Год издания должен совпадать с годом даты выпуска. Для изменения используйте SetPublicationDate.");
+                base.Year = value;
+            }
+        }
+
         // Одновременное изменение года и даты выпуска (чтобы они не расходились)
         public void SetPublicationDate(int year, DateOnly issueDate)
         {
             if (issueDate.Year != year)
                 throw new ArgumentException("Год выпуска должен совпадать с годом издания.");
-            Year = year;
-            IssueDate = issueDate;
+            if (issueDate > DateOnly.FromDateTime(DateTime.Today))
+                throw new ArgumentException("Дата выпуска не может быть в будущем.");
+            base.Year = year;
+            _issueDate = issueDate;
         }
 
         // Защищённый конструктор: класс абстрактный, используется только наследниками

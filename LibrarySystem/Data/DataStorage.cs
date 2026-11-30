@@ -30,13 +30,13 @@ namespace LibrarySystem.Data
 
             LibraryData data = new LibraryData
             {
-                Halls = library.GetAllHalls().Select(h => new HallDto
+                Halls = library.Halls.GetAll().Select(h => new HallDto
                 {
                     Number = h.Number,
                     RacksCount = h.RacksCount,
                     ShelvesCount = h.ShelvesCount
                 }).ToList(),
-                ServicePoints = library.GetAllServicePoints().Select(p => new ServicePointDto
+                ServicePoints = library.ServicePoints.GetAll().Select(p => new ServicePointDto
                 {
                     Name = p.Name,
                     PointType = p.PointType,
@@ -63,7 +63,7 @@ namespace LibrarySystem.Data
                     DueDate = l.DueDate,
                     ReturnDate = l.ReturnDate
                 }).ToList(),
-                Orders = library.GetAllOrders().Select(o => new OrderDto
+                Orders = library.Orders.GetAll().Select(o => new OrderDto
                 {
                     TicketNumber = o.Reader.TicketNumber,
                     Cipher = o.Work.Cipher,
@@ -124,10 +124,10 @@ namespace LibrarySystem.Data
             library.Dictionaries.LoadFrom(data.Dictionaries);
 
             foreach (HallDto h in data.Halls)
-                library.AddHall(new StorageHall(h.Number, h.RacksCount, h.ShelvesCount));
+                library.Halls.Add(new StorageHall(h.Number, h.RacksCount, h.ShelvesCount));
 
             foreach (ServicePointDto p in data.ServicePoints)
-                library.AddServicePoint(CreateServicePoint(p));
+                library.ServicePoints.Add(CreateServicePoint(p));
 
             foreach (ReaderDto r in data.Readers)
                 library.AddReader(CreateReader(r));
@@ -150,7 +150,7 @@ namespace LibrarySystem.Data
                     ?? throw new LibraryException($"читатель с билетом \"{l.TicketNumber}\" не найден.");
                 Copy copy = library.Catalog.FindByInventoryNumber(l.InventoryNumber)
                     ?? throw new LibraryException($"экземпляр \"{l.InventoryNumber}\" не найден.");
-                ServicePoint point = library.GetAllServicePoints().FirstOrDefault(p =>
+                ServicePoint point = library.ServicePoints.GetAll().FirstOrDefault(p =>
                         string.Equals(p.Name, l.ServicePointName, StringComparison.OrdinalIgnoreCase))
                     ?? throw new LibraryException($"пункт выдачи \"{l.ServicePointName}\" не найден.");
 
@@ -169,7 +169,7 @@ namespace LibrarySystem.Data
                     ?? throw new LibraryException($"читатель с билетом \"{o.TicketNumber}\" не найден.");
                 Work work = library.Catalog.FindByCipher(o.Cipher)
                     ?? throw new LibraryException($"произведение с шифром \"{o.Cipher}\" не найдено.");
-                library.AddRestoredOrder(Order.Restore(reader, work, o.OrderDate, o.Status));
+                library.Orders.AddRestored(Order.Restore(reader, work, o.OrderDate, o.Status));
             }
 
             return library;
